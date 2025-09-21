@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Circular Motion & Centripetal Force Explorer</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    canvas { background: #f9fafb; border: 1px solid #e5e7eb; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <header class="text-center py-6 bg-white shadow">
+    <h1 class="text-2xl font-bold">Circular Motion & Centripetal Force Explorer</h1>
+    <p class="text-sm text-gray-500">Visualize the forces behind circular motion</p>
+    <nav class="mt-4 space-x-4">
+      <a href="#" class="text-blue-600">Concepts</a>
+      <a href="#" class="font-bold underline">Simulator</a>
+      <a href="#">Applications</a>
+      <a href="#">Quiz</a>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl mx-auto p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Visualization Panel -->
+    <section class="bg-white p-4 rounded-xl shadow">
+      <canvas id="motionCanvas" width="400" height="400"></canvas>
+    </section>
+
+    <!-- Control Panel -->
+    <section class="bg-white p-4 rounded-xl shadow">
+      <h2 class="text-lg font-bold mb-4">Controls</h2>
+      <div class="mb-3">
+        <label>Speed (v m/s): <span id="speedVal">10</span></label>
+        <input type="range" id="speed" min="1" max="50" value="10" class="w-full">
+      </div>
+      <div class="mb-3">
+        <label>Radius (r m): <span id="radiusVal">100</span></label>
+        <input type="range" id="radius" min="10" max="200" value="100" class="w-full">
+      </div>
+      <div class="mb-3">
+        <label>Mass (m kg): <span id="massVal">1</span></label>
+        <input type="range" id="mass" min="1" max="50" value="1" class="w-full">
+      </div>
+      <div class="mt-4 text-center">
+        <p class="text-lg">Fc = <span id="forceVal">1</span> N</p>
+        <button id="resetBtn" class="bg-blue-500 text-white px-4 py-2 rounded mt-2">Reset</button>
+      </div>
+    </section>
+
+    <!-- Banking Section -->
+    <section class="md:col-span-2 bg-white p-4 rounded-xl shadow">
+      <h2 class="text-lg font-bold mb-4">Banking of Roads</h2>
+      <div class="mb-3">
+        <label>Banking Angle (θ°): <span id="angleVal">15</span></label>
+        <input type="range" id="angle" min="0" max="45" value="15" class="w-full">
+      </div>
+      <div class="mb-3">
+        <label>Friction Coefficient (μ): <span id="muVal">0.5</span></label>
+        <input type="range" id="mu" min="0" max="1" step="0.1" value="0.5" class="w-full">
+      </div>
+      <p class="mt-2">tan(θ) = v²/(r·g)</p>
+    </section>
+
+    <!-- Real-life Applications -->
+    <section class="md:col-span-2 bg-white p-4 rounded-xl shadow">
+      <h2 class="text-lg font-bold mb-4">Real-life Applications</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+        <div class="p-4 border rounded">Satellites</div>
+        <div class="p-4 border rounded">Roller Coasters</div>
+        <div class="p-4 border rounded">Vehicle Turns</div>
+        <div class="p-4 border rounded">Planetary Motion</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center py-4 mt-6 text-sm text-gray-500">
+    © 2025 Circular Motion Explorer. Physics formulas for education purposes.
+  </footer>
+
+  <script>
+    const canvas = document.getElementById('motionCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let v = 10, r = 100, m = 1;
+
+    function updateValues() {
+      document.getElementById('speedVal').textContent = v;
+      document.getElementById('radiusVal').textContent = r;
+      document.getElementById('massVal').textContent = m;
+      const Fc = (m * v * v / r).toFixed(2);
+      document.getElementById('forceVal').textContent = Fc;
+    }
+
+    function drawCircle() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.beginPath();
+      ctx.arc(200, 200, r/2, 0, 2 * Math.PI);
+      ctx.strokeStyle = '#3b82f6';
+      ctx.stroke();
+
+      // Object position
+      let angle = Date.now() / 1000;
+      let x = 200 + (r/2) * Math.cos(angle);
+      let y = 200 + (r/2) * Math.sin(angle);
+
+      // Draw object
+      ctx.beginPath();
+      ctx.arc(x, y, 8, 0, 2 * Math.PI);
+      ctx.fillStyle = '#ef4444';
+      ctx.fill();
+
+      // Draw force vector toward center
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(200, 200);
+      ctx.strokeStyle = '#10b981';
+      ctx.stroke();
+    }
+
+    document.getElementById('speed').addEventListener('input', e => { v = +e.target.value; updateValues(); });
+    document.getElementById('radius').addEventListener('input', e => { r = +e.target.value; updateValues(); });
+    document.getElementById('mass').addEventListener('input', e => { m = +e.target.value; updateValues(); });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      v = 10; r = 100; m = 1;
+      document.getElementById('speed').value = v;
+      document.getElementById('radius').value = r;
+      document.getElementById('mass').value = m;
+      updateValues();
+    });
+
+    updateValues();
+    setInterval(drawCircle, 50);
+  </script>
+</body>
+</html>
